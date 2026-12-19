@@ -33,7 +33,7 @@ let edificioAttivo = null;
 let pianoAttivo = null;
 
 // Stato dello strumento "Prendi coord."
-let angoliPoligono = [];
+let puntiSelezionati = [];
 let ultimoPuntoIndoor = null;
 
 function esc(val) {
@@ -63,30 +63,34 @@ function disegnaVistaCampus() {
   externalPointsLayer.clearLayers();
   externalMarkersById.clear();
 
-  // Edifici cliccabili
+  // Edifici cliccabili come badge di testo ("Cattedrale", "Geologia", ...)
   (datiCampus.edifici || []).forEach((ed) => {
-    if (!Array.isArray(ed.poligono) || ed.poligono.length < 3) return;
+    if (!Array.isArray(ed.centro) || ed.centro.length !== 2) return;
     const colore = ed.colore || '#2563eb';
+    const testo = esc(ed.nomeBreve || ed.nome);
 
-    const poly = L.polygon(ed.poligono, {
-      color: colore,
-      weight: 2.5,
-      fillColor: colore,
-      fillOpacity: 0.25
-    }).addTo(buildingsLayer);
-
-    poly.bindTooltip(esc(ed.nomeBreve || ed.nome), {
-      permanent: true,
-      direction: 'center',
-      className: 'building-label'
+    const icona = L.divIcon({
+      className: '',
+      html: `<div style="
+        background:${colore};
+        color:#ffffff;
+        font-weight:700;
+        font-size:13px;
+        padding:6px 12px;
+        border-radius:999px;
+        border:2px solid #ffffff;
+        box-shadow:0 3px 10px rgba(0,0,0,0.28);
+        white-space:nowrap;
+        cursor:pointer;
+      ">${testo}</div>`,
+      iconSize: [0, 0]
     });
 
-    poly.on('mouseover', () => poly.setStyle({ fillOpacity: 0.45 }));
-    poly.on('mouseout', () => poly.setStyle({ fillOpacity: 0.25 }));
+    const marker = L.marker(ed.centro, { icon: icona }).addTo(buildingsLayer);
 
-    poly.on('click', (e) => {
+    marker.on('click', (e) => {
       if (document.getElementById('picker-mode').checked) {
-        registraAngoloCampus(e.latlng);
+        registraPuntoCampus(e.latlng);
         L.DomEvent.stopPropagation(e);
         return;
       }
@@ -94,7 +98,7 @@ function disegnaVistaCampus() {
     });
   });
 
-  // Punti esterni (es. Biblioteca, parcheggi bici, fermate bus)
+  // Punti esterni (es. Biblioteca)
   (datiCampus.puntiEsterni || []).forEach((p) => {
     const colore = coloriCategoria[p.categoria] || '#475569';
     const marker = L.circleMarker([p.lat, p.lng], {
@@ -112,7 +116,7 @@ function disegnaVistaCampus() {
 
     marker.on('click', (e) => {
       if (document.getElementById('picker-mode').checked) {
-        registraAngoloCampus(e.latlng);
+        registraPuntoCampus(e.latlng);
         L.DomEvent.stopPropagation(e);
       }
     });
@@ -163,12 +167,11 @@ function disegnaPianoAttivo(stanzaIdDaAprire = null) {
   L.rectangle(bounds, {
     color: edificioAttivo.colore || '#2563eb',
     weight: 2.5,
-    fillColor: '#f8fafc',
+    fillColor: '#ffffff',
     fillOpacity: 1,
     interactive: false
   }).addTo(indoorLayer);
 
-  // Griglia leggera (finché non imposti una tua immagine PNG/SVG in "immagine")
   if (piano.immagine) {
     L.imageOverlay(piano.immagine, bounds).addTo(indoorLayer);
   } else {
@@ -180,7 +183,7 @@ function disegnaPianoAttivo(stanzaIdDaAprire = null) {
     }
   }
 
-  // Disegno delle stanze: supporta sia "rettangolo" che "pos"
+  // Eventuali stanze cliccabili (se aggiunte in "stanze")
   (piano.stanze || []).forEach((s) => {
     const colore = coloriCategoria[s.categoria] || '#475569';
     const popupHtml = `
@@ -237,7 +240,7 @@ function disegnaPianoAttivo(stanzaIdDaAprire = null) {
 
   const notaPiano = piano.immagine
     ? ''
-    : ' · griglia base (sostituibile con tua immagine PNG/SVG)';
+    : ' · griglia base (sostituibile con tua immagine PNG/JPEG)';
   aggiornaStato(`${edificioAttivo.nome} — ${piano.nome || piano.codice}${notaPiano}`);
 
   if (stanzaIdDaAprire && indoorRoomsById.has(stanzaIdDaAprire)) {
@@ -308,10 +311,10 @@ function tornaAlCampus() {
   requestAnimationFrame(() => {
     campusMap.invalidateSize();
   });
-  aggiornaStato('Clicca un edificio colorato sulla mappa per aprire i suoi piani.');
+  aggiornaStato('Clicca il nome di un edificio sulla mappa per aprire i suoi piani.');
 }
 
-// Ricerca globale tra edifici, stanze di tutti i piani e punti esterni
+// Ricerca globale tra edifici, stanze e punti esterni
 function eseguiRicerca() {
   const input = document.getElementById('search');
   const query = input.value.trim().toLowerCase();
@@ -384,32 +387,23 @@ function eseguiRicerca() {
   resultsEl.style.display = 'block';
 }
 
-// Strumento "Prendi coord." (doppio uso: poligoni fuori, [y, x] dentro)
-function registraAngoloCampus(latlng) {
+// Strumento "Prendi coord."
+function registraPuntoCampus(latlng) {
   const lat = Number(latlng.lat.toFixed(6));
   const lng = Number(latlng.lng.toFixed(6));
-  angoliPoligono.push([lat, lng]);
+  puntiSelezionati = [[lat, lng]];
 
   campusPickerLayer.clearLayers();
-  angoliPoligono.forEach((pt) => {
-    L.circleMarker(pt, {
-      radius: 5,
-      color: '#f59e0b',
-      fillColor: '#f59e0b',
-      fillOpacity: 1
-    }).addTo(campusPickerLayer);
-  });
-  if (angoliPoligono.length >= 2) {
-    L.polygon(angoliPoligono, {
-      color: '#f59e0b',
-      weight: 2,
-      dashArray: '5, 5',
-      fillOpacity: 0.15
-    }).addTo(campusPickerLayer);
-  }
+  L.circleMarker([lat, lng], {
+    radius: 6,
+    color: '#f59e0b',
+    fillColor: '#f59e0b',
+    fillOpacity: 1
+  }).addTo(campusPickerLayer);
 
-  document.getElementById('picker-info').textContent =
-    `${angoliPoligono.length} punti · ultimo: [${lat}, ${lng}]`;
+  const snippet = `"centro": [${lat}, ${lng}]`;
+  document.getElementById('picker-info').textContent = `Copiato: ${snippet}`;
+  copiaTesto(snippet, `Copiato negli appunti: ${snippet}`);
 }
 
 function registraPuntoIndoor(latlng) {
@@ -433,13 +427,13 @@ function registraPuntoIndoor(latlng) {
 }
 
 function azzeraPicker() {
-  angoliPoligono = [];
+  puntiSelezionati = [];
   ultimoPuntoIndoor = null;
   campusPickerLayer.clearLayers();
   indoorPickerLayer?.clearLayers();
   document.getElementById('picker-info').textContent = edificioAttivo
     ? 'Clicca sulla piantina per ottenere [y, x].'
-    : 'Clicca gli angoli di un edificio per copiare il poligono.';
+    : 'Clicca sul tetto di un edificio per copiare "centro".';
 }
 
 // Eventi interfaccia
@@ -449,13 +443,11 @@ document.getElementById('search').addEventListener('input', eseguiRicerca);
 document.getElementById('picker-mode').addEventListener('change', (e) => {
   const attivo = e.target.checked;
   document.getElementById('picker-panel').classList.toggle('hidden', !attivo);
-  if (!attivo) {
-    azzeraPicker();
-  } else {
-    azzeraPicker();
+  azzeraPicker();
+  if (attivo) {
     aggiornaStato(edificioAttivo
       ? 'Modalità coord. interna: clicca sulla piantina per copiare [y, x].'
-      : 'Modalità poligono: clicca gli angoli dell’edificio sulla mappa poi premi Copia.');
+      : 'Modalità coord. esterna: clicca il punto in cui vuoi mettere il badge dell’edificio.');
   }
 });
 
@@ -465,15 +457,10 @@ document.getElementById('btn-copy-picker').addEventListener('click', () => {
     const snippet = `"pos": [${ultimoPuntoIndoor[0]}, ${ultimoPuntoIndoor[1]}]`;
     copiaTesto(snippet, `Copiato: ${snippet}`);
   } else {
-    if (angoliPoligono.length === 0) return;
-    if (angoliPoligono.length === 1) {
-      const [lat, lng] = angoliPoligono[0];
-      const snippet = `"lat": ${lat}, "lng": ${lng}`;
-      copiaTesto(snippet, `Copiato punto singolo: ${snippet}`);
-    } else {
-      const snippet = `"poligono": ${JSON.stringify(angoliPoligono)}`;
-      copiaTesto(snippet, `Copiati ${angoliPoligono.length} angoli in "poligono"!`);
-    }
+    if (puntiSelezionati.length === 0) return;
+    const [lat, lng] = puntiSelezionati[0];
+    const snippet = `"centro": [${lat}, ${lng}]`;
+    copiaTesto(snippet, `Copiato: ${snippet}`);
   }
 });
 
@@ -481,7 +468,7 @@ document.getElementById('btn-clear-picker').addEventListener('click', azzeraPick
 
 campusMap.on('click', (e) => {
   if (!document.getElementById('picker-mode').checked) return;
-  registraAngoloCampus(e.latlng);
+  registraPuntoCampus(e.latlng);
 });
 
 // GPS live (solo vista esterna)
