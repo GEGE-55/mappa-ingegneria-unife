@@ -141,6 +141,26 @@
       padding: 1px 5px;
       box-shadow: none;
     }
+
+    .building-badge {
+      display: inline-block;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .building-badge:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+      filter: brightness(1.1);
+    }
   </style>
 </head>
 <body>
@@ -171,6 +191,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
