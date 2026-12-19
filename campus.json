@@ -1,0 +1,24 @@
+{
+  "punti": [
+    {
+      "id": "biblioteca-pst",
+      "nome": "Biblioteca Scientifico-Tecnologica",
+      "categoria": "biblioteca",
+      "edificio": "Polo Scientifico Tecnologico",
+      "piano": 0,
+      "lat": 44.83395,
+      "lng": 11.59791,
+      "note": "Via Giuseppe Saragat, 1 - Punto di riferimento iniziale."
+    },
+    {
+      "id": "esempio-aula-p1",
+      "nome": "Esempio Aula F7 (sostituisci dati)",
+      "categoria": "aula",
+      "edificio": "Edificio da mappare",
+      "piano": 1,
+      "lat": 44.83420,
+      "lng": 11.59820,
+      "note": "Pin di prova al 1° piano: visibile premendo Piano 1."
+    }
+  ]
+}
