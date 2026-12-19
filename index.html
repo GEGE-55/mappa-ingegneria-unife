@@ -75,4 +75,33 @@
     #status {
       padding: 5px 12px;
       font-size: 12px;
-      background: #f1f
+      background: #f1f5f9;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    #map { flex: 1; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <input id="search" type="search" placeholder="Cerca aula, lab, biblioteca..." />
+    <div id="floor-buttons">
+      <button class="btn active" data-floor="0">P0</button>
+      <button class="btn" data-floor="1">P1</button>
+      <button class="btn" data-floor="2">P2</button>
+      <button class="btn" data-floor="tutti">Tutti</button>
+    </div>
+    <button id="btn-gps" class="btn">La mia posizione</button>
+    <label class="picker-label">
+      <input id="picker-mode" type="checkbox" /> Prendi coord.
+    </label>
+  </div>
+
+  <div id="results"></div>
+  <div id="status">Pronto. Spunta "Prendi coord." e clicca sulla mappa per copiare lat/lng.</div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
