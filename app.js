@@ -63,7 +63,7 @@ function disegnaVistaCampus() {
   externalPointsLayer.clearLayers();
   externalMarkersById.clear();
 
-  // Edifici cliccabili come badge di testo ("Cattedrale", "Geologia", ...)
+  // Edifici cliccabili come badge di testo
   (datiCampus.edifici || []).forEach((ed) => {
     if (!Array.isArray(ed.centro) || ed.centro.length !== 2) return;
     const colore = ed.colore || '#2563eb';
@@ -71,22 +71,11 @@ function disegnaVistaCampus() {
 
     const icona = L.divIcon({
       className: '',
-      html: `<div style="
-        background:${colore};
-        color:#ffffff;
-        font-weight:700;
-        font-size:13px;
-        padding:6px 12px;
-        border-radius:999px;
-        border:2px solid #ffffff;
-        box-shadow:0 3px 10px rgba(0,0,0,0.28);
-        white-space:nowrap;
-        cursor:pointer;
-      ">${testo}</div>`,
-      iconSize: [0, 0]
+      html: `<div class="building-badge" style="background:${colore};">${testo}</div>`,
+      iconSize: null
     });
 
-    const marker = L.marker(ed.centro, { icon: icona }).addTo(buildingsLayer);
+    const marker = L.marker(ed.centro, { icon: icona, interactive: true }).addTo(buildingsLayer);
 
     marker.on('click', (e) => {
       if (document.getElementById('picker-mode').checked) {
@@ -163,18 +152,30 @@ function disegnaPianoAttivo(stanzaIdDaAprire = null) {
   const h = Number(piano.altezza) || 60;
   const bounds = [[0, 0], [h, w]];
 
-  // Sfondo base del piano
-  L.rectangle(bounds, {
-    color: edificioAttivo.colore || '#2563eb',
-    weight: 2.5,
-    fillColor: '#ffffff',
-    fillOpacity: 1,
-    interactive: false
-  }).addTo(indoorLayer);
-
   if (piano.immagine) {
-    L.imageOverlay(piano.immagine, bounds).addTo(indoorLayer);
+    // Carica direttamente l'immagine senza nessun rettangolo bianco sopra
+    const overlay = L.imageOverlay(piano.immagine, bounds).addTo(indoorLayer);
+    overlay.on('error', () => {
+      aggiornaStato(`Errore: impossibile caricare "${piano.immagine}". Controlla il nome del file su GitHub.`);
+    });
+
+    // Solo bordo esterno trasparente
+    L.rectangle(bounds, {
+      color: edificioAttivo.colore || '#2563eb',
+      weight: 2.5,
+      fill: false,
+      interactive: false
+    }).addTo(indoorLayer);
   } else {
+    // Griglia bianca solo per i piani che non hanno ancora un'immagine
+    L.rectangle(bounds, {
+      color: edificioAttivo.colore || '#2563eb',
+      weight: 2.5,
+      fillColor: '#ffffff',
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(indoorLayer);
+
     for (let x = 10; x < w; x += 10) {
       L.polyline([[0, x], [h, x]], { color: '#e2e8f0', weight: 1, interactive: false }).addTo(indoorLayer);
     }
@@ -259,7 +260,8 @@ function apriEdificio(edificioId, codicePiano = null, stanzaIdDaAprire = null) {
   if (!ed || !Array.isArray(ed.piani) || ed.piani.length === 0) return;
 
   edificioAttivo = ed;
-  pianoAttivo = codicePiano || ed.piani[0].codice;
+  const pianoTerra = ed.piani.find((p) => p.codice === 'P0');
+  pianoAttivo = codicePiano || (pianoTerra ? pianoTerra.codice : ed.piani[0].codice);
 
   document.getElementById('campus-map').classList.add('hidden');
   document.getElementById('indoor-map').classList.remove('hidden');
