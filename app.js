@@ -153,8 +153,12 @@ function disegnaPianoAttivo(stanzaIdDaAprire = null) {
   const bounds = [[0, 0], [h, w]];
 
   if (piano.immagine) {
-    // Carica direttamente l'immagine senza nessun rettangolo bianco sopra
-    const overlay = L.imageOverlay(piano.immagine, bounds).addTo(indoorLayer);
+    // Carica la piantina vera senza alcun rettangolo bianco sopra
+    const overlay = L.imageOverlay(piano.immagine, bounds, {
+      opacity: 1,
+      interactive: false
+    }).addTo(indoorLayer);
+
     overlay.on('error', () => {
       aggiornaStato(`Errore: impossibile caricare "${piano.immagine}". Controlla il nome del file su GitHub.`);
     });
