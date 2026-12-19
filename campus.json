@@ -14,10 +14,10 @@
   "edifici": [
     {
       "id": "cattedrale",
-      "nome": "Polo Scientifico Tecnologico — Cattedrale",
-      "nomeBreve": "Cattedrale",
+      "nome": "Polo Scientifico e Tecnologico - Cattedrale",
+      "nomeBreve": "Polo Scientifico e Tecnologico - Cattedrale",
       "colore": "#2563eb",
-      "centro": [44.83475, 11.59885],
+      "centro": [44.834195, 11.598516],
       "piani": [
         {
           "codice": "P0",
