@@ -1,24 +1,196 @@
 {
-  "punti": [
+  "centroCampus": [44.83425, 11.5990],
+  "zoomIniziale": 17,
+  "puntiEsterni": [
     {
       "id": "biblioteca-pst",
       "nome": "Biblioteca Scientifico-Tecnologica",
       "categoria": "biblioteca",
-      "edificio": "Polo Scientifico Tecnologico",
-      "piano": 0,
       "lat": 44.83395,
       "lng": 11.59791,
-      "note": "Via Giuseppe Saragat, 1 - Punto di riferimento iniziale."
+      "note": "Via Giuseppe Saragat, 1"
+    }
+  ],
+  "edifici": [
+    {
+      "id": "cattedrale",
+      "nome": "Polo Scientifico Tecnologico — Edificio Cattedrale",
+      "nomeBreve": "Cattedrale",
+      "colore": "#2563eb",
+      "descrizione": "Sagoma provvisoria: clicca per aprire i piani P0, P1 e P2.",
+      "poligono": [
+        [44.83515, 11.59855],
+        [44.83505, 11.59935],
+        [44.83425, 11.59915],
+        [44.83435, 11.59835]
+      ],
+      "piani": [
+        {
+          "codice": "P0",
+          "nome": "Piano Terra",
+          "larghezza": 100,
+          "altezza": 60,
+          "immagine": "",
+          "stanze": [
+            {
+              "id": "cat-ingresso",
+              "nome": "Ingresso",
+              "categoria": "ingresso",
+              "rettangolo": [[0, 40], [10, 60]],
+              "note": "Accesso principale (esempio)."
+            },
+            {
+              "id": "cat-atrio",
+              "nome": "Atrio",
+              "categoria": "servizio",
+              "rettangolo": [[12, 35], [32, 65]],
+              "note": "Spazio centrale di smistamento (esempio)."
+            },
+            {
+              "id": "cat-aula-c01",
+              "nome": "Aula C0.1",
+              "categoria": "aula",
+              "rettangolo": [[12, 4], [48, 30]],
+              "note": "Aula di esempio al piano terra."
+            },
+            {
+              "id": "cat-lab-p0",
+              "nome": "Lab P0",
+              "categoria": "laboratorio",
+              "rettangolo": [[12, 70], [32, 96]],
+              "note": "Laboratorio di esempio."
+            },
+            {
+              "id": "cat-bagni-p0",
+              "nome": "Bagni",
+              "categoria": "servizio",
+              "rettangolo": [[36, 70], [54, 96]],
+              "note": "Servizi igienici (esempio)."
+            }
+          ]
+        },
+        {
+          "codice": "P1",
+          "nome": "Piano 1",
+          "larghezza": 100,
+          "altezza": 60,
+          "immagine": "",
+          "stanze": [
+            {
+              "id": "cat-scale-p1",
+              "nome": "Scale / Asc.",
+              "categoria": "servizio",
+              "rettangolo": [[12, 42], [28, 58]],
+              "note": "Arrivo dal Piano Terra (esempio)."
+            },
+            {
+              "id": "cat-aula-c11",
+              "nome": "Aula C1.1",
+              "categoria": "aula",
+              "rettangolo": [[12, 4], [52, 36]],
+              "note": "Aula al primo piano (esempio)."
+            },
+            {
+              "id": "cat-lab-p1",
+              "nome": "Laboratorio P1",
+              "categoria": "laboratorio",
+              "rettangolo": [[12, 64], [52, 96]],
+              "note": "Laboratorio al primo piano (esempio)."
+            }
+          ]
+        },
+        {
+          "codice": "P2",
+          "nome": "Piano 2",
+          "larghezza": 100,
+          "altezza": 60,
+          "immagine": "",
+          "stanze": [
+            {
+              "id": "cat-scale-p2",
+              "nome": "Scale / Asc.",
+              "categoria": "servizio",
+              "rettangolo": [[12, 42], [28, 58]],
+              "note": "Collegamento verticale (esempio)."
+            },
+            {
+              "id": "cat-uffici-p2",
+              "nome": "Studi e Uffici",
+              "categoria": "aula",
+              "rettangolo": [[32, 4], [54, 96]],
+              "note": "Area piano secondo (esempio)."
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "esempio-aula-p1",
-      "nome": "Esempio Aula F7 (sostituisci dati)",
-      "categoria": "aula",
-      "edificio": "Edificio da mappare",
-      "piano": 1,
-      "lat": 44.83420,
-      "lng": 11.59820,
-      "note": "Pin di prova al 1° piano: visibile premendo Piano 1."
+      "id": "geologia",
+      "nome": "Dipartimento di Geologia",
+      "nomeBreve": "Geologia",
+      "colore": "#059669",
+      "descrizione": "Sagoma provvisoria: clicca per aprire i piani P0 e P1.",
+      "poligono": [
+        [44.83440, 11.59960],
+        [44.83420, 11.60035],
+        [44.83340, 11.60000],
+        [44.83360, 11.59930]
+      ],
+      "piani": [
+        {
+          "codice": "P0",
+          "nome": "Piano Terra",
+          "larghezza": 100,
+          "altezza": 55,
+          "immagine": "",
+          "stanze": [
+            {
+              "id": "geo-ingresso",
+              "nome": "Ingresso",
+              "categoria": "ingresso",
+              "rettangolo": [[0, 40], [9, 60]],
+              "note": "Ingresso di esempio."
+            },
+            {
+              "id": "geo-aula-g01",
+              "nome": "Aula G0.1",
+              "categoria": "aula",
+              "rettangolo": [[12, 5], [48, 45]],
+              "note": "Aula di esempio."
+            },
+            {
+              "id": "geo-sala-p0",
+              "nome": "Sala / Museo",
+              "categoria": "laboratorio",
+              "rettangolo": [[12, 55], [48, 95]],
+              "note": "Spazio di esempio al piano terra."
+            }
+          ]
+        },
+        {
+          "codice": "P1",
+          "nome": "Piano 1",
+          "larghezza": 100,
+          "altezza": 55,
+          "immagine": "",
+          "stanze": [
+            {
+              "id": "geo-lab-p1",
+              "nome": "Lab Geologia",
+              "categoria": "laboratorio",
+              "rettangolo": [[10, 5], [48, 45]],
+              "note": "Laboratorio di esempio al P1."
+            },
+            {
+              "id": "geo-uffici-p1",
+              "nome": "Uffici Docenti",
+              "categoria": "servizio",
+              "rettangolo": [[10, 55], [48, 95]],
+              "note": "Uffici di esempio al P1."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
