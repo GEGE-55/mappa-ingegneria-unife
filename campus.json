@@ -24,7 +24,7 @@
           "nome": "Piano Terra",
           "larghezza": 100,
           "altezza": 39,
-          "immagine": "cattedrale-p0.jpeg",
+          "immagine": "./cattedrale-p0.jpeg",
           "stanze": []
         }
       ]
