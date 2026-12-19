@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mappa Ingegneria - Unife</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #topbar {
+      padding: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      z-index: 1000;
+    }
+    #search {
+      flex: 1 1 180px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+    }
+    #floor-buttons {
+      display: flex;
+      gap: 4px;
+    }
+    .btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #334155;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn.active { background: #2563eb; font-weight: 600; }
+    #btn-gps { background: #0284c7; }
+
+    .picker-label {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    #results {
+      background: #fff;
+      border-bottom: 1px solid #cbd5e1;
+      max-height: 160px;
+      overflow-y: auto;
+      display: none;
+    }
+    .result-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .result-item:hover { background: #eff6ff; }
+    .result-meta { color: #64748b; font-size: 12px; }
+
+    #status {
+      padding: 5px 12px;
+      font-size: 12px;
+      background: #f1f
