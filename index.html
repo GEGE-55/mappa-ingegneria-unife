@@ -612,7 +612,12 @@
       <div class="welcome-logo">U</div>
       <h1>Benvenuto in UNIFE</h1>
       <p>Questa è la mappa sia esterna che interna per orientarsi al meglio negli spazi del polo.</p>
-      <button id="btn-welcome-enter" type="button">Entra nella mappa</button>
+<button
+  id="btn-welcome-enter"
+  type="button"
+  style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;"
+  onclick="document.getElementById('welcome-overlay').style.display='none'; if (typeof campusMap !== 'undefined') setTimeout(() => campusMap.invalidateSize(), 100);"
+>Entra nella mappa</button>
     </div>
   </div>
 
