@@ -40,6 +40,7 @@
       gap: 10px;
       align-items: center;
       z-index: 1000;
+      overflow: visible;
     }
 
     .brand {
@@ -110,6 +111,50 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    #floor-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #floor-hint {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 1200;
+      white-space: nowrap;
+      animation: bounceHint 1.4s ease-in-out infinite;
+    }
+
+    #floor-hint-text {
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+      text-transform: uppercase;
+    }
+
+    #floor-hint svg {
+      width: 34px;
+      height: 30px;
+      margin-bottom: -2px;
+      filter: drop-shadow(0 2px 4px rgba(220, 38, 38, 0.25));
+    }
+
+    @keyframes bounceHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-5px); }
     }
 
     .pill {
@@ -389,7 +434,16 @@
       <button class="pill" data-filter="parcheggio">Parcheggi</button>
     </div>
 
-    <div id="floor-buttons" class="hidden"></div>
+    <div id="floor-wrapper" class="hidden">
+      <div id="floor-buttons"></div>
+      <div id="floor-hint">
+        <svg viewBox="0 0 40 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 34 C 14 24, 22 14, 28 4" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M20 7 L28 3 L31 12" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div id="floor-hint-text">Qui selezioni il piano</div>
+      </div>
+    </div>
 
     <label class="picker-label">
       <input id="picker-mode" type="checkbox" /> Prendi coord.
@@ -420,6 +474,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
