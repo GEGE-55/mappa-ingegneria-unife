@@ -8,6 +8,13 @@ const coloriCategoria = {
   biblioteca: '#059669'
 };
 
+const titoliFiltro = {
+  tutti: 'Tutti i luoghi',
+  edificio: 'Edifici e Corpi',
+  servizio: 'Servizi',
+  parcheggio: 'Parcheggi'
+};
+
 // Mappa principale del campus (basata su ferrara-map.svg con coordinate [y, x])
 const campusMap = L.map('campus-map', {
   crs: L.CRS.Simple,
@@ -79,13 +86,75 @@ function disegnaSfondoCampus() {
     aggiornaStato(`Errore: impossibile caricare "${m.immagine}". Verifica che sia nella home di GitHub.`);
   });
 
-  // Blocca la vista dentro la mappa per eliminare lo spazio bianco ai bordi
   campusMap.setMaxBounds(bounds);
   campusMap.options.maxBoundsViscosity = 1.0;
-
-  // Centra sulla zona del campus senza bande vuote laterali
   campusMap.setView([h * 0.5, w * 0.5], 0.5);
   campusMap.setMinZoom(0);
+}
+
+function aggiornaListaLaterale() {
+  const titleEl = document.getElementById('places-title');
+  const countEl = document.getElementById('places-count');
+  const listEl = document.getElementById('places-list');
+
+  titleEl.textContent = titoliFiltro[filtroAttivo] || 'Luoghi';
+  listEl.innerHTML = '';
+
+  const voci = [];
+
+  (datiCampus.edifici || []).forEach((ed) => {
+    if (filtroAttivo !== 'tutti' && filtroAttivo !== 'edificio') return;
+    const haPiani = Array.isArray(ed.piani) && ed.piani.length > 0;
+    voci.push({
+      nome: ed.nomeBreve || ed.nome,
+      sub: haPiani ? 'Apri piantina interni ▸' : (ed.note || 'Edificio'),
+      colore: ed.colore || coloriCategoria.edificio,
+      azione: () => {
+        if (haPiani) {
+          apriEdificio(ed.id);
+        } else if (Array.isArray(ed.centro)) {
+          campusMap.setView(ed.centro, Math.max(campusMap.getZoom(), 1));
+          markersById.get(ed.id)?.openPopup();
+        }
+      }
+    });
+  });
+
+  (datiCampus.punti || []).forEach((pt) => {
+    if (filtroAttivo !== 'tutti' && pt.categoria !== filtroAttivo) return;
+    voci.push({
+      nome: pt.nome,
+      sub: pt.note || pt.categoria,
+      colore: coloriCategoria[pt.categoria] || '#475569',
+      azione: () => {
+        if (Array.isArray(pt.pos)) {
+          campusMap.setView(pt.pos, Math.max(campusMap.getZoom(), 1));
+          markersById.get(pt.id)?.openPopup();
+        }
+      }
+    });
+  });
+
+  countEl.textContent = String(voci.length);
+
+  if (voci.length === 0) {
+    listEl.innerHTML = '<div style="padding:10px;font-size:12px;color:#586960;">Nessun luogo in questa categoria.</div>';
+    return;
+  }
+
+  voci.forEach((v) => {
+    const item = document.createElement('div');
+    item.className = 'place-item';
+    item.innerHTML = `
+      <span class="place-dot" style="background:${v.colore};"></span>
+      <div class="place-info">
+        <div class="place-name">${esc(v.nome)}</div>
+        <div class="place-sub">${esc(v.sub)}</div>
+      </div>
+    `;
+    item.addEventListener('click', v.azione);
+    listEl.appendChild(item);
+  });
 }
 
 function disegnaMarkerCampus() {
@@ -155,6 +224,8 @@ function disegnaMarkerCampus() {
 
     markersById.set(pt.id, marker);
   });
+
+  aggiornaListaLaterale();
 }
 
 function inizializzaIndoorMap() {
@@ -264,6 +335,7 @@ function apriEdificio(edificioId, codicePiano = null, stanzaIdDaAprire = null) {
 
   document.getElementById('campus-map').classList.add('hidden');
   document.getElementById('indoor-map').classList.remove('hidden');
+  document.getElementById('places-panel').classList.add('hidden');
   document.getElementById('filters').classList.add('hidden');
   document.getElementById('btn-back').classList.remove('hidden');
 
@@ -305,6 +377,7 @@ function tornaAlCampus() {
 
   document.getElementById('indoor-map').classList.add('hidden');
   document.getElementById('campus-map').classList.remove('hidden');
+  document.getElementById('places-panel').classList.remove('hidden');
   document.getElementById('filters').classList.remove('hidden');
   document.getElementById('btn-back').classList.add('hidden');
   document.getElementById('building-title').classList.add('hidden');
@@ -312,7 +385,7 @@ function tornaAlCampus() {
 
   azzeraPicker();
   requestAnimationFrame(() => campusMap.invalidateSize());
-  aggiornaStato('Clicca su un edificio per i suoi piani o usa la barra di ricerca per trovare un posto subito.');
+  aggiornaStato('Clicca su un edificio per i suoi piani o seleziona un luogo dalla lista a destra.');
 }
 
 // Ricerca globale
