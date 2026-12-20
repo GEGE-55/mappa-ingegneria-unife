@@ -1,0 +1,473 @@
+const coloriCategoria = {
+  edificio: '#1d4ed8',
+  servizio: '#dc2626',
+  parcheggio: '#0284c7',
+  trasporti: '#475569',
+  aula: '#2563eb',
+  laboratorio: '#7c3aed',
+  biblioteca: '#059669'
+};
+
+// Mappa principale del campus (basata su ferrara-map.svg con coordinate [y, x])
+const campusMap = L.map('campus-map', {
+  crs: L.CRS.Simple,
+  minZoom: -2,
+  maxZoom: 3,
+  zoomSnap: 0.25,
+  attributionControl: false
+});
+
+const campusBgLayer = L.layerGroup().addTo(campusMap);
+const campusMarkersLayer = L.layerGroup().addTo(campusMap);
+const campusPickerLayer = L.layerGroup().addTo(campusMap);
+const markersById = new Map();
+
+// Mappa interna multi-piano (es. Cattedrale P0)
+let indoorMap = null;
+let indoorLayer = null;
+let indoorPickerLayer = null;
+const indoorRoomsById = new Map();
+
+// Stato dell'app
+let datiCampus = { mappa: null, edifici: [], punti: [] };
+let filtroAttivo = 'tutti';
+let edificioAttivo = null;
+let pianoAttivo = null;
+let ultimoCoord = null;
+
+function esc(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
+}
+
+function aggiornaStato(msg) {
+  document.getElementById('status').textContent = msg;
+}
+
+function copiaTesto(testo, conferma) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(testo)
+      .then(() => aggiornaStato(conferma))
+      .catch(() => aggiornaStato(testo));
+  } else {
+    aggiornaStato(testo);
+  }
+}
+
+function disegnaSfondoCampus() {
+  campusBgLayer.clearLayers();
+  const m = datiCampus.mappa || { immagine: './ferrara-map.svg', larghezza: 1200, altezza: 960 };
+  const w = Number(m.larghezza) || 1200;
+  const h = Number(m.altezza) || 960;
+  const bounds = [[0, 0], [h, w]];
+
+  const overlay = L.imageOverlay(m.immagine, bounds, {
+    opacity: 1,
+    interactive: false
+  }).addTo(campusBgLayer);
+
+  overlay.on('error', () => {
+    aggiornaStato(`Errore: impossibile caricare "${m.immagine}". Verifica che sia nella home di GitHub.`);
+  });
+
+  campusMap.setMaxBounds([[-h * 0.25, -w * 0.25], [h * 1.25, w * 1.25]]);
+  campusMap.fitBounds(bounds, { padding: [16, 16] });
+}
+
+function disegnaMarkerCampus() {
+  campusMarkersLayer.clearLayers();
+  markersById.clear();
+
+  // Edifici
+  (datiCampus.edifici || []).forEach((ed) => {
+    if (filtroAttivo !== 'tutti' && filtroAttivo !== 'edificio') return;
+    if (!Array.isArray(ed.centro) || ed.centro.length !== 2) return;
+
+    const colore = ed.colore || coloriCategoria.edificio;
+    const label = esc(ed.nomeBreve || ed.nome);
+    const haPiani = Array.isArray(ed.piani) && ed.piani.length > 0;
+
+    const icona = L.divIcon({
+      className: '',
+      html: `<div class="campus-badge" style="background:${colore};">${label}${haPiani ? ' ▸' : ''}</div>`,
+      iconSize: null
+    });
+
+    const marker = L.marker(ed.centro, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
+
+    if (!haPiani) {
+      marker.bindPopup(`<strong>${esc(ed.nome)}</strong><br /><small>${esc(ed.note || 'Piantina interna non ancora caricata.')}</small>`);
+    }
+
+    marker.on('click', (e) => {
+      if (document.getElementById('picker-mode').checked) {
+        registraCoord(e.latlng, true);
+        L.DomEvent.stopPropagation(e);
+        return;
+      }
+      if (haPiani) {
+        apriEdificio(ed.id);
+      } else {
+        marker.openPopup();
+      }
+    });
+
+    markersById.set(ed.id, marker);
+  });
+
+  // Servizi, parcheggi e trasporti
+  (datiCampus.punti || []).forEach((pt) => {
+    if (filtroAttivo !== 'tutti' && pt.categoria !== filtroAttivo) return;
+    if (!Array.isArray(pt.pos) || pt.pos.length !== 2) return;
+
+    const colore = coloriCategoria[pt.categoria] || '#475569';
+    const icona = L.divIcon({
+      className: '',
+      html: `<div class="poi-badge"><span class="poi-dot" style="background:${colore};"></span>${esc(pt.nome)}</div>`,
+      iconSize: null
+    });
+
+    const marker = L.marker(pt.pos, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
+    marker.bindPopup(`<strong>${esc(pt.nome)}</strong><br /><small>${esc(pt.note || '')}</small>`);
+
+    marker.on('click', (e) => {
+      if (document.getElementById('picker-mode').checked) {
+        registraCoord(e.latlng, true);
+        L.DomEvent.stopPropagation(e);
+      }
+    });
+
+    markersById.set(pt.id, marker);
+  });
+}
+
+function inizializzaIndoorMap() {
+  if (indoorMap) return;
+
+  indoorMap = L.map('indoor-map', {
+    crs: L.CRS.Simple,
+    minZoom: -2,
+    maxZoom: 4,
+    zoomSnap: 0.25,
+    attributionControl: false
+  });
+
+  indoorLayer = L.layerGroup().addTo(indoorMap);
+  indoorPickerLayer = L.layerGroup().addTo(indoorMap);
+
+  indoorMap.on('click', (e) => {
+    if (!document.getElementById('picker-mode').checked) return;
+    registraCoord(e.latlng, false);
+  });
+}
+
+function aggiornaBottoniPiano() {
+  document.querySelectorAll('#floor-buttons .pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.floor === pianoAttivo);
+  });
+}
+
+function disegnaPianoAttivo(stanzaIdDaAprire = null) {
+  if (!edificioAttivo || !indoorMap) return;
+  const piano = edificioAttivo.piani.find((p) => p.codice === pianoAttivo) || edificioAttivo.piani[0];
+  if (!piano) return;
+
+  indoorLayer.clearLayers();
+  indoorRoomsById.clear();
+
+  const w = Number(piano.larghezza) || 100;
+  const h = Number(piano.altezza) || 60;
+  const bounds = [[0, 0], [h, w]];
+
+  if (piano.immagine) {
+    const overlay = L.imageOverlay(piano.immagine, bounds, {
+      opacity: 1,
+      interactive: false
+    }).addTo(indoorLayer);
+
+    overlay.on('error', () => {
+      aggiornaStato(`Errore: impossibile caricare "${piano.immagine}". Controlla il nome del file su GitHub.`);
+    });
+
+    L.rectangle(bounds, {
+      color: edificioAttivo.colore || '#0f5132',
+      weight: 2,
+      fill: false,
+      interactive: false
+    }).addTo(indoorLayer);
+  } else {
+    L.rectangle(bounds, {
+      color: edificioAttivo.colore || '#0f5132',
+      weight: 2,
+      fillColor: '#ffffff',
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(indoorLayer);
+  }
+
+  (piano.stanze || []).forEach((s) => {
+    const colore = coloriCategoria[s.categoria] || '#475569';
+    const popupHtml = `
+      <strong>${esc(s.nome)}</strong><br />
+      <span>${esc(edificioAttivo.nomeBreve || edificioAttivo.nome)} — ${esc(piano.nome || piano.codice)}</span><br />
+      <small>${esc(s.note || '')}</small>
+    `;
+
+    if (Array.isArray(s.pos) && s.pos.length === 2) {
+      const m = L.circleMarker(s.pos, {
+        radius: 9,
+        fillColor: colore,
+        color: '#fff',
+        weight: 2,
+        fillOpacity: 0.95
+      }).addTo(indoorLayer);
+      m.bindTooltip(esc(s.nome), { permanent: true, direction: 'top', offset: [0, -8], className: 'room-label' });
+      m.bindPopup(popupHtml);
+      indoorRoomsById.set(s.id, m);
+    }
+  });
+
+  indoorMap.setMaxBounds([[-h * 0.3, -w * 0.3], [h * 1.3, w * 1.3]]);
+  indoorMap.fitBounds(bounds, { padding: [24, 24] });
+  aggiornaStato(`${edificioAttivo.nome} — ${piano.nome || piano.codice}`);
+
+  if (stanzaIdDaAprire && indoorRoomsById.has(stanzaIdDaAprire)) {
+    const target = indoorRoomsById.get(stanzaIdDaAprire);
+    indoorMap.setView(target.getLatLng(), 1);
+    target.openPopup();
+  }
+}
+
+function apriEdificio(edificioId, codicePiano = null, stanzaIdDaAprire = null) {
+  const ed = (datiCampus.edifici || []).find((e) => e.id === edificioId);
+  if (!ed || !Array.isArray(ed.piani) || ed.piani.length === 0) return;
+
+  edificioAttivo = ed;
+  const p0 = ed.piani.find((p) => p.codice === 'P0');
+  pianoAttivo = codicePiano || (p0 ? p0.codice : ed.piani[0].codice);
+
+  document.getElementById('campus-map').classList.add('hidden');
+  document.getElementById('indoor-map').classList.remove('hidden');
+  document.getElementById('filters').classList.add('hidden');
+  document.getElementById('btn-back').classList.remove('hidden');
+
+  const titleEl = document.getElementById('building-title');
+  titleEl.textContent = ed.nomeBreve || ed.nome;
+  titleEl.classList.remove('hidden');
+
+  const floorBox = document.getElementById('floor-buttons');
+  floorBox.innerHTML = '';
+  floorBox.classList.remove('hidden');
+
+  ed.piani.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.dataset.floor = p.codice;
+    btn.textContent = p.codice;
+    btn.title = p.nome || p.codice;
+    btn.addEventListener('click', () => {
+      pianoAttivo = p.codice;
+      aggiornaBottoniPiano();
+      disegnaPianoAttivo();
+    });
+    floorBox.appendChild(btn);
+  });
+
+  aggiornaBottoniPiano();
+  inizializzaIndoorMap();
+  azzeraPicker();
+
+  requestAnimationFrame(() => {
+    indoorMap.invalidateSize();
+    disegnaPianoAttivo(stanzaIdDaAprire);
+  });
+}
+
+function tornaAlCampus() {
+  edificioAttivo = null;
+  pianoAttivo = null;
+
+  document.getElementById('indoor-map').classList.add('hidden');
+  document.getElementById('campus-map').classList.remove('hidden');
+  document.getElementById('filters').classList.remove('hidden');
+  document.getElementById('btn-back').classList.add('hidden');
+  document.getElementById('building-title').classList.add('hidden');
+  document.getElementById('floor-buttons').classList.add('hidden');
+
+  azzeraPicker();
+  requestAnimationFrame(() => campusMap.invalidateSize());
+  aggiornaStato('Clicca su un edificio per i suoi piani o usa la barra di ricerca per trovare un posto subito.');
+}
+
+// Ricerca globale
+function eseguiRicerca() {
+  const input = document.getElementById('search');
+  const query = input.value.trim().toLowerCase();
+  const resultsEl = document.getElementById('results');
+
+  if (!query) {
+    resultsEl.style.display = 'none';
+    return;
+  }
+
+  const risultati = [];
+
+  (datiCampus.edifici || []).forEach((ed) => {
+    if (`${ed.nome} ${ed.nomeBreve} ${ed.note ?? ''}`.toLowerCase().includes(query)) {
+      const haPiani = Array.isArray(ed.piani) && ed.piani.length > 0;
+      risultati.push({
+        titolo: ed.nome,
+        meta: haPiani ? `Edificio · ${ed.piani.length} piano/i` : 'Edificio',
+        azione: () => {
+          if (haPiani) {
+            apriEdificio(ed.id);
+          } else {
+            if (edificioAttivo) tornaAlCampus();
+            filtroAttivo = 'tutti';
+            aggiornaFiltri();
+            disegnaMarkerCampus();
+            requestAnimationFrame(() => {
+              campusMap.setView(ed.centro, 1);
+              markersById.get(ed.id)?.openPopup();
+            });
+          }
+        }
+      });
+    }
+
+    (ed.piani || []).forEach((p) => {
+      (p.stanze || []).forEach((s) => {
+        if (`${s.nome} ${s.categoria} ${s.note ?? ''} ${ed.nome}`.toLowerCase().includes(query)) {
+          risultati.push({
+            titolo: s.nome,
+            meta: `${ed.nomeBreve || ed.nome} · ${p.codice}`,
+            azione: () => apriEdificio(ed.id, p.codice, s.id)
+          });
+        }
+      });
+    });
+  });
+
+  (datiCampus.punti || []).forEach((pt) => {
+    if (`${pt.nome} ${pt.categoria} ${pt.note ?? ''}`.toLowerCase().includes(query)) {
+      risultati.push({
+        titolo: pt.nome,
+        meta: pt.categoria.charAt(0).toUpperCase() + pt.categoria.slice(1),
+        azione: () => {
+          if (edificioAttivo) tornaAlCampus();
+          filtroAttivo = 'tutti';
+          aggiornaFiltri();
+          disegnaMarkerCampus();
+          requestAnimationFrame(() => {
+            campusMap.setView(pt.pos, 1);
+            markersById.get(pt.id)?.openPopup();
+          });
+        }
+      });
+    }
+  });
+
+  resultsEl.innerHTML = '';
+  if (risultati.length === 0) {
+    resultsEl.innerHTML = '<div class="result-item result-meta">Nessun risultato trovato.</div>';
+  } else {
+    risultati.forEach((r) => {
+      const div = document.createElement('div');
+      div.className = 'result-item';
+      div.innerHTML = `<strong>${esc(r.titolo)}</strong><div class="result-meta">${esc(r.meta)}</div>`;
+      div.addEventListener('click', () => {
+        input.value = '';
+        resultsEl.style.display = 'none';
+        r.azione();
+      });
+      resultsEl.appendChild(div);
+    });
+  }
+  resultsEl.style.display = 'block';
+}
+
+function aggiornaFiltri() {
+  document.querySelectorAll('#filters .pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === filtroAttivo);
+  });
+}
+
+// Strumento Prendi coord.
+function registraCoord(latlng, isCampus) {
+  const y = Math.round(latlng.lat);
+  const x = Math.round(latlng.lng);
+  ultimoCoord = { y, x, isCampus };
+
+  const targetLayer = isCampus ? campusPickerLayer : indoorPickerLayer;
+  const targetMap = isCampus ? campusMap : indoorMap;
+  if (targetLayer && targetMap) {
+    targetLayer.clearLayers();
+    L.circleMarker([y, x], {
+      radius: 7,
+      color: '#e11d48',
+      fillColor: '#e11d48',
+      fillOpacity: 1
+    }).addTo(targetLayer);
+  }
+
+  const chiave = isCampus ? 'centro/pos' : 'pos';
+  const snippet = `"pos": [${y}, ${x}]`;
+  document.getElementById('picker-info').textContent = `Copiato (${chiave}): ${snippet}`;
+  copiaTesto(snippet, `Copiato negli appunti: ${snippet}`);
+}
+
+function azzeraPicker() {
+  ultimoCoord = null;
+  campusPickerLayer.clearLayers();
+  indoorPickerLayer?.clearLayers();
+  document.getElementById('picker-info').textContent = 'Clicca sulla mappa per copiare le coordinate [y, x].';
+}
+
+// Eventi UI
+document.getElementById('btn-back').addEventListener('click', tornaAlCampus);
+document.getElementById('search').addEventListener('input', eseguiRicerca);
+
+document.querySelectorAll('#filters .pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filtroAttivo = btn.dataset.filter;
+    aggiornaFiltri();
+    disegnaMarkerCampus();
+  });
+});
+
+document.getElementById('picker-mode').addEventListener('change', (e) => {
+  const attivo = e.target.checked;
+  document.getElementById('picker-panel').classList.toggle('hidden', !attivo);
+  azzeraPicker();
+});
+
+document.getElementById('btn-copy-picker').addEventListener('click', () => {
+  if (!ultimoCoord) return;
+  const snippet = `"pos": [${ultimoCoord.y}, ${ultimoCoord.x}]`;
+  copiaTesto(snippet, `Copiato: ${snippet}`);
+});
+
+document.getElementById('btn-clear-picker').addEventListener('click', azzeraPicker);
+
+campusMap.on('click', (e) => {
+  if (!document.getElementById('picker-mode').checked) return;
+  registraCoord(e.latlng, true);
+});
+
+async function caricaDati() {
+  try {
+    const res = await fetch('./campus.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    datiCampus = await res.json();
+    disegnaSfondoCampus();
+    disegnaMarkerCampus();
+  } catch (err) {
+    aggiornaStato('Impossibile leggere campus.json: controlla virgole e parentesi.');
+    console.error(err);
+  }
+}
+
+caricaDati();
