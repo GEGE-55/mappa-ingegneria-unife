@@ -11,7 +11,7 @@
       "nomeBreve": "Cattedrale",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [475, 504],
+      "centro": [486, 491],
       "note": "Via Giuseppe Saragat, 1 — edificio principale",
       "maps": "44.834195,11.598516",
       "piani": [
@@ -42,7 +42,7 @@
       "nomeBreve": "Corpo A",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [435, 520],
+      "centro": [450, 502],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -53,7 +53,7 @@
       "nomeBreve": "Corpo B",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [458, 535],
+      "centro": [471, 519],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -64,7 +64,7 @@
       "nomeBreve": "Corpo C",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [472, 545],
+      "centro": [486, 526],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -75,7 +75,7 @@
       "nomeBreve": "Corpo E",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [425, 505],
+      "centro": [435, 484],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -86,7 +86,7 @@
       "nomeBreve": "Corpo F",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [445, 528],
+      "centro": [454, 517],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -97,7 +97,7 @@
       "nomeBreve": "Corpo G",
       "categoria": "edificio",
       "colore": "#0f766e",
-      "centro": [504, 558],
+      "centro": [492, 539],
       "note": "Blocco didattico",
       "maps": "44.834195,11.598516",
       "piani": []
@@ -108,7 +108,7 @@
       "id": "mensa",
       "nome": "Mensa",
       "categoria": "servizio",
-      "pos": [526, 486],
+      "pos": [540, 488],
       "note": "Mensa universitaria",
       "maps": "44.834195,11.598516"
     },
@@ -116,7 +116,7 @@
       "id": "segreterie-archivi",
       "nome": "Segreterie - Archivi",
       "categoria": "servizio",
-      "pos": [512, 480],
+      "pos": [533, 486],
       "note": "Uffici segreteria studenti e archivi",
       "maps": "44.834195,11.598516"
     },
@@ -124,7 +124,7 @@
       "id": "centro-dacco",
       "nome": "Centro Daccò",
       "categoria": "servizio",
-      "pos": [502, 474],
+      "pos": [513, 476],
       "note": "Centro Daccò",
       "maps": "44.834195,11.598516"
     },
@@ -132,7 +132,7 @@
       "id": "biblioteca",
       "nome": "Biblioteca",
       "categoria": "servizio",
-      "pos": [466, 490],
+      "pos": [473, 484],
       "note": "Biblioteca Scientifico-Tecnologica",
       "maps": "44.83395,11.59791"
     },
@@ -140,7 +140,7 @@
       "id": "ingebar",
       "nome": "INGEBAR",
       "categoria": "servizio",
-      "pos": [462, 506],
+      "pos": [470, 492],
       "note": "Bar del campus",
       "maps": "44.834195,11.598516"
     },
@@ -148,7 +148,7 @@
       "id": "parcheggio-nord",
       "nome": "P (Parcheggio Nord)",
       "categoria": "parcheggio",
-      "pos": [512, 505],
+      "pos": [525, 509],
       "note": "Parcheggio principale auto",
       "maps": "44.834195,11.598516"
     },
@@ -156,7 +156,7 @@
       "id": "parcheggio-sud",
       "nome": "P (Parcheggio Sud)",
       "categoria": "parcheggio",
-      "pos": [422, 484],
+      "pos": [454, 466],
       "note": "Parcheggio auto lato sud",
       "maps": "44.834195,11.598516"
     },
@@ -164,7 +164,7 @@
       "id": "p1",
       "nome": "P1 (Bici)",
       "categoria": "parcheggio",
-      "pos": [518, 514],
+      "pos": [511, 493],
       "note": "Parcheggio biciclette P1",
       "maps": "44.834195,11.598516"
     },
@@ -172,7 +172,7 @@
       "id": "p2",
       "nome": "P2 (Bici)",
       "categoria": "parcheggio",
-      "pos": [514, 526],
+      "pos": [506, 501],
       "note": "Parcheggio biciclette P2",
       "maps": "44.834195,11.598516"
     },
@@ -180,7 +180,7 @@
       "id": "a1",
       "nome": "A1",
       "categoria": "trasporti",
-      "pos": [548, 526],
+      "pos": [543, 516],
       "note": "Fermata autobus / accesso A1",
       "maps": "44.834195,11.598516"
     },
@@ -188,7 +188,7 @@
       "id": "a2",
       "nome": "A2",
       "categoria": "trasporti",
-      "pos": [548, 538],
+      "pos": [544, 530],
       "note": "Fermata autobus / accesso A2",
       "maps": "44.834195,11.598516"
     }
