@@ -66,11 +66,6 @@ function copiaTesto(testo, conferma) {
   }
 }
 
-function creaLinkMaps(mapsCoord) {
-  if (!mapsCoord) return '';
-  return `<br /><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapsCoord)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#0f5132;font-weight:700;text-decoration:none;">Indicazioni Google Maps ↗</a>`;
-}
-
 function disegnaSfondoCampus() {
   campusBgLayer.clearLayers();
   const m = datiCampus.mappa || { immagine: './ferrara-map.svg', larghezza: 1200, altezza: 960 };
@@ -93,7 +88,8 @@ function disegnaSfondoCampus() {
   campusMap.setMinZoom(0);
 }
 
-// Rimuove la freccia precedente e mostra la nuova sul luogo scelto
+// Rimuove la freccia precedente e mostra solo la nuova.
+// Solo per Cattedrale mostra il riquadro "GUARDA piano: terra, primo, secondo, intermezzo".
 function mostraFrecciaSu(item) {
   activeMarkerLayer.clearLayers();
   luogoSelezionatoId = item.id;
@@ -115,17 +111,26 @@ function mostraFrecciaSu(item) {
 
   const marker = L.marker(item.coord, { icon: icona, interactive: true }).addTo(activeMarkerLayer);
 
-  const btnPiani = item.haPiani
-    ? `<br /><button class="popup-btn" onclick="apriEdificio('${esc(item.id)}')">Apri piantina interni ▸</button>`
-    : '';
-  const linkMaps = creaLinkMaps(item.maps);
-
-  marker.bindPopup(`<strong>${esc(item.nomeCompleto || item.nome)}</strong><br /><small>${esc(item.note || '')}</small>${btnPiani}${linkMaps}`, {
-    offset: [0, -34]
-  });
+  if (item.id === 'cattedrale') {
+    const popupHtml = `
+      <div style="font-size:13px;line-height:1.5;">
+        <strong>Cattedrale</strong><br />
+        <span><strong>GUARDA piano:</strong>
+          <a href="#" onclick="apriEdificio('cattedrale', 'P0'); return false;" style="color:#0f5132;font-weight:700;">terra</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Piano Primo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">primo</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Piano Secondo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">secondo</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Intermezzo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">intermezzo</a>
+        </span>
+      </div>
+    `;
+    marker.bindPopup(popupHtml, { offset: [0, -34] });
+    marker.openPopup();
+    marker.on('click', () => marker.openPopup());
+  } else if (item.haPiani) {
+    marker.on('click', () => apriEdificio(item.id));
+  }
 
   campusMap.setView(item.coord, Math.max(campusMap.getZoom(), 1));
-  marker.openPopup();
   aggiornaStato(`Selezionato: ${item.nomeCompleto || item.nome}`);
 }
 
@@ -152,7 +157,7 @@ function aggiornaListaLaterale() {
       id: ed.id,
       nome: ed.nomeBreve || ed.nome,
       nomeCompleto: ed.nome,
-      sub: haPiani ? 'Clicca per posizione e piantina' : (ed.note || 'Edificio'),
+      sub: ed.id === 'cattedrale' ? 'Guarda i piani interni' : (ed.note || 'Edificio'),
       note: ed.note || 'Blocco didattico',
       colore: ed.colore || coloriCategoria.edificio,
       coord: ed.centro,
