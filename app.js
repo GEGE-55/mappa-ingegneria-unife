@@ -26,9 +26,9 @@ const campusMap = L.map('campus-map', {
 });
 
 const campusBgLayer = L.layerGroup().addTo(campusMap);
-const campusMarkersLayer = L.layerGroup().addTo(campusMap);
+// Contiene sempre e solo la freccia dell'ultimo luogo selezionato
+const activeMarkerLayer = L.layerGroup().addTo(campusMap);
 const campusPickerLayer = L.layerGroup().addTo(campusMap);
-const markersById = new Map();
 
 // Mappa interna multi-piano (es. Cattedrale P0)
 let indoorMap = null;
@@ -39,6 +39,7 @@ const indoorRoomsById = new Map();
 // Stato dell'app
 let datiCampus = { mappa: null, edifici: [], punti: [] };
 let filtroAttivo = 'tutti';
+let luogoSelezionatoId = null;
 let edificioAttivo = null;
 let pianoAttivo = null;
 let ultimoCoord = null;
@@ -92,6 +93,48 @@ function disegnaSfondoCampus() {
   campusMap.setMinZoom(0);
 }
 
+// Rimuove la freccia precedente e mostra la nuova sul luogo scelto
+function mostraFrecciaSu(item) {
+  activeMarkerLayer.clearLayers();
+  luogoSelezionatoId = item.id;
+  aggiornaEvidenziazioneLista();
+
+  if (!Array.isArray(item.coord) || item.coord.length !== 2) return;
+
+  const colore = item.colore || '#e11d48';
+  const icona = L.divIcon({
+    className: '',
+    html: `
+      <div class="selected-arrow-wrap">
+        <div class="selected-arrow-label" style="background:${colore};">${esc(item.nome)}</div>
+        <div class="selected-arrow-tip" style="border-top-color:${colore};"></div>
+      </div>
+    `,
+    iconSize: null
+  });
+
+  const marker = L.marker(item.coord, { icon: icona, interactive: true }).addTo(activeMarkerLayer);
+
+  const btnPiani = item.haPiani
+    ? `<br /><button class="popup-btn" onclick="apriEdificio('${esc(item.id)}')">Apri piantina interni ▸</button>`
+    : '';
+  const linkMaps = creaLinkMaps(item.maps);
+
+  marker.bindPopup(`<strong>${esc(item.nomeCompleto || item.nome)}</strong><br /><small>${esc(item.note || '')}</small>${btnPiani}${linkMaps}`, {
+    offset: [0, -34]
+  });
+
+  campusMap.setView(item.coord, Math.max(campusMap.getZoom(), 1));
+  marker.openPopup();
+  aggiornaStato(`Selezionato: ${item.nomeCompleto || item.nome}`);
+}
+
+function aggiornaEvidenziazioneLista() {
+  document.querySelectorAll('#places-list .place-item').forEach((el) => {
+    el.classList.toggle('selected', el.dataset.id === luogoSelezionatoId);
+  });
+}
+
 function aggiornaListaLaterale() {
   const titleEl = document.getElementById('places-title');
   const countEl = document.getElementById('places-count');
@@ -106,32 +149,30 @@ function aggiornaListaLaterale() {
     if (filtroAttivo !== 'tutti' && filtroAttivo !== 'edificio') return;
     const haPiani = Array.isArray(ed.piani) && ed.piani.length > 0;
     voci.push({
+      id: ed.id,
       nome: ed.nomeBreve || ed.nome,
-      sub: haPiani ? 'Apri piantina interni ▸' : (ed.note || 'Edificio'),
+      nomeCompleto: ed.nome,
+      sub: haPiani ? 'Clicca per posizione e piantina' : (ed.note || 'Edificio'),
+      note: ed.note || 'Blocco didattico',
       colore: ed.colore || coloriCategoria.edificio,
-      azione: () => {
-        if (haPiani) {
-          apriEdificio(ed.id);
-        } else if (Array.isArray(ed.centro)) {
-          campusMap.setView(ed.centro, Math.max(campusMap.getZoom(), 1));
-          markersById.get(ed.id)?.openPopup();
-        }
-      }
+      coord: ed.centro,
+      maps: ed.maps,
+      haPiani
     });
   });
 
   (datiCampus.punti || []).forEach((pt) => {
     if (filtroAttivo !== 'tutti' && pt.categoria !== filtroAttivo) return;
     voci.push({
+      id: pt.id,
       nome: pt.nome,
+      nomeCompleto: pt.nome,
       sub: pt.note || pt.categoria,
+      note: pt.note || '',
       colore: coloriCategoria[pt.categoria] || '#475569',
-      azione: () => {
-        if (Array.isArray(pt.pos)) {
-          campusMap.setView(pt.pos, Math.max(campusMap.getZoom(), 1));
-          markersById.get(pt.id)?.openPopup();
-        }
-      }
+      coord: pt.pos,
+      maps: pt.maps,
+      haPiani: false
     });
   });
 
@@ -145,6 +186,7 @@ function aggiornaListaLaterale() {
   voci.forEach((v) => {
     const item = document.createElement('div');
     item.className = 'place-item';
+    item.dataset.id = v.id;
     item.innerHTML = `
       <span class="place-dot" style="background:${v.colore};"></span>
       <div class="place-info">
@@ -152,80 +194,13 @@ function aggiornaListaLaterale() {
         <div class="place-sub">${esc(v.sub)}</div>
       </div>
     `;
-    item.addEventListener('click', v.azione);
+    item.addEventListener('click', () => {
+      mostraFrecciaSu(v);
+    });
     listEl.appendChild(item);
   });
-}
 
-function disegnaMarkerCampus() {
-  campusMarkersLayer.clearLayers();
-  markersById.clear();
-
-  // Edifici
-  (datiCampus.edifici || []).forEach((ed) => {
-    if (filtroAttivo !== 'tutti' && filtroAttivo !== 'edificio') return;
-    if (!Array.isArray(ed.centro) || ed.centro.length !== 2) return;
-
-    const colore = ed.colore || coloriCategoria.edificio;
-    const label = esc(ed.nomeBreve || ed.nome);
-    const haPiani = Array.isArray(ed.piani) && ed.piani.length > 0;
-
-    const icona = L.divIcon({
-      className: '',
-      html: `<div class="campus-badge" style="background:${colore};">${label}${haPiani ? ' ▸' : ''}</div>`,
-      iconSize: null
-    });
-
-    const marker = L.marker(ed.centro, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
-
-    if (!haPiani) {
-      const linkMaps = creaLinkMaps(ed.maps);
-      marker.bindPopup(`<strong>${esc(ed.nome)}</strong><br /><small>${esc(ed.note || 'Piantina interna non ancora caricata.')}</small>${linkMaps}`);
-    }
-
-    marker.on('click', (e) => {
-      if (document.getElementById('picker-mode').checked) {
-        registraCoord(e.latlng, true);
-        L.DomEvent.stopPropagation(e);
-        return;
-      }
-      if (haPiani) {
-        apriEdificio(ed.id);
-      } else {
-        marker.openPopup();
-      }
-    });
-
-    markersById.set(ed.id, marker);
-  });
-
-  // Servizi, parcheggi e trasporti
-  (datiCampus.punti || []).forEach((pt) => {
-    if (filtroAttivo !== 'tutti' && pt.categoria !== filtroAttivo) return;
-    if (!Array.isArray(pt.pos) || pt.pos.length !== 2) return;
-
-    const colore = coloriCategoria[pt.categoria] || '#475569';
-    const icona = L.divIcon({
-      className: '',
-      html: `<div class="poi-badge"><span class="poi-dot" style="background:${colore};"></span>${esc(pt.nome)}</div>`,
-      iconSize: null
-    });
-
-    const marker = L.marker(pt.pos, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
-    const linkMaps = creaLinkMaps(pt.maps);
-    marker.bindPopup(`<strong>${esc(pt.nome)}</strong><br /><small>${esc(pt.note || '')}</small>${linkMaps}`);
-
-    marker.on('click', (e) => {
-      if (document.getElementById('picker-mode').checked) {
-        registraCoord(e.latlng, true);
-        L.DomEvent.stopPropagation(e);
-      }
-    });
-
-    markersById.set(pt.id, marker);
-  });
-
-  aggiornaListaLaterale();
+  aggiornaEvidenziazioneLista();
 }
 
 function inizializzaIndoorMap() {
@@ -385,7 +360,7 @@ function tornaAlCampus() {
 
   azzeraPicker();
   requestAnimationFrame(() => campusMap.invalidateSize());
-  aggiornaStato('Clicca su un edificio per i suoi piani o seleziona un luogo dalla lista a destra.');
+  aggiornaStato('Seleziona un luogo dalla lista a destra o cercalo in alto per mostrarne la freccia sulla mappa.');
 }
 
 // Ricerca globale
@@ -408,18 +383,22 @@ function eseguiRicerca() {
         titolo: ed.nome,
         meta: haPiani ? `Edificio · ${ed.piani.length} piano/i` : 'Edificio',
         azione: () => {
-          if (haPiani) {
-            apriEdificio(ed.id);
-          } else {
-            if (edificioAttivo) tornaAlCampus();
-            filtroAttivo = 'tutti';
-            aggiornaFiltri();
-            disegnaMarkerCampus();
-            requestAnimationFrame(() => {
-              campusMap.setView(ed.centro, 1.25);
-              markersById.get(ed.id)?.openPopup();
+          if (edificioAttivo) tornaAlCampus();
+          filtroAttivo = 'tutti';
+          aggiornaFiltri();
+          aggiornaListaLaterale();
+          requestAnimationFrame(() => {
+            mostraFrecciaSu({
+              id: ed.id,
+              nome: ed.nomeBreve || ed.nome,
+              nomeCompleto: ed.nome,
+              note: ed.note || 'Blocco didattico',
+              colore: ed.colore || coloriCategoria.edificio,
+              coord: ed.centro,
+              maps: ed.maps,
+              haPiani
             });
-          }
+          });
         }
       });
     }
@@ -446,10 +425,18 @@ function eseguiRicerca() {
           if (edificioAttivo) tornaAlCampus();
           filtroAttivo = 'tutti';
           aggiornaFiltri();
-          disegnaMarkerCampus();
+          aggiornaListaLaterale();
           requestAnimationFrame(() => {
-            campusMap.setView(pt.pos, 1.25);
-            markersById.get(pt.id)?.openPopup();
+            mostraFrecciaSu({
+              id: pt.id,
+              nome: pt.nome,
+              nomeCompleto: pt.nome,
+              note: pt.note || '',
+              colore: coloriCategoria[pt.categoria] || '#475569',
+              coord: pt.pos,
+              maps: pt.maps,
+              haPiani: false
+            });
           });
         }
       });
@@ -520,7 +507,7 @@ document.querySelectorAll('#filters .pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     filtroAttivo = btn.dataset.filter;
     aggiornaFiltri();
-    disegnaMarkerCampus();
+    aggiornaListaLaterale();
   });
 });
 
@@ -549,7 +536,7 @@ async function caricaDati() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     datiCampus = await res.json();
     disegnaSfondoCampus();
-    disegnaMarkerCampus();
+    aggiornaListaLaterale();
   } catch (err) {
     aggiornaStato('Impossibile leggere campus.json: controlla virgole e parentesi.');
     console.error(err);
