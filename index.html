@@ -221,7 +221,7 @@
       background: #f1f2ec;
     }
 
-    /* Riquadro lista in alto a destra */
+    /* Riquadro lista luoghi (aperto a destra su PC) */
     #places-panel {
       position: absolute;
       top: 14px;
@@ -237,6 +237,7 @@
       flex-direction: column;
       overflow: hidden;
       z-index: 950;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
     #places-header {
       padding: 10px 14px;
@@ -244,7 +245,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: var(--surface);
+    }
+    .places-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     #places-title {
       font-size: 13px;
@@ -260,6 +267,19 @@
       background: var(--accent-soft);
       padding: 2px 8px;
       border-radius: 999px;
+    }
+    #btn-close-places {
+      display: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
     }
     #places-list {
       overflow-y: auto;
@@ -312,12 +332,90 @@
       text-overflow: ellipsis;
     }
 
+    /* Pulsante flottante + avviso per aprire la tendina su telefono */
+    #mobile-places-fab-wrap {
+      display: none;
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 940;
+    }
+
+    #mobile-places-hint {
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      animation: bounceSimple 1.6s ease-in-out infinite;
+    }
+
+    #btn-open-places {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 81, 50, 0.38);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #btn-open-places:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes bounceSimple {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Comportamento su telefono (<= 640px) */
     @media (max-width: 640px) {
+      #topbar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .picker-label {
+        display: none;
+      }
       #places-panel {
-        width: 210px;
-        max-height: 45%;
-        top: 10px;
+        top: auto;
         right: 10px;
+        left: 10px;
+        bottom: 10px;
+        width: auto;
+        max-height: 55vh;
+        border-radius: 16px;
+        transform: translateY(calc(100% + 24px));
+        opacity: 0;
+        pointer-events: none;
+      }
+      #places-panel.mobile-open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #btn-close-places {
+        display: inline-grid;
+        place-items: center;
+      }
+      #mobile-places-fab-wrap {
+        display: flex;
+      }
+      #mobile-places-fab-wrap.hidden-by-panel {
+        display: none;
       }
     }
 
@@ -450,16 +548,28 @@
     </label>
   </div>
 
-  <div id="status">Seleziona un luogo dalla lista a destra o cercalo in alto per mostrarne la freccia sulla mappa.</div>
+  <div id="status">Apri la lista dei luoghi o cerca in alto per vedere ogni edificio, servizio e parcheggio sulla mappa.</div>
 
   <div id="map-wrapper">
     <div id="campus-map"></div>
     <div id="indoor-map" class="hidden"></div>
 
+    <!-- Pulsante + avviso visibile solo su telefono -->
+    <div id="mobile-places-fab-wrap">
+      <div id="mobile-places-hint">👇 Tocca per vedere tutti gli edifici</div>
+      <button id="btn-open-places" type="button">
+        <span>☰ Apri elenco luoghi</span>
+        <span id="mobile-places-count" style="background:rgba(255,255,255,0.22);padding:1px 8px;border-radius:999px;font-size:12px;">0</span>
+      </button>
+    </div>
+
     <aside id="places-panel">
       <div id="places-header">
         <span id="places-title">Tutti i luoghi</span>
-        <span id="places-count">0</span>
+        <div class="places-header-right">
+          <span id="places-count">0</span>
+          <button id="btn-close-places" type="button" aria-label="Chiudi elenco">×</button>
+        </div>
       </div>
       <div id="places-list"></div>
     </aside>
@@ -474,6 +584,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
