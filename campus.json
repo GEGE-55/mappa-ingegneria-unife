@@ -10,9 +10,10 @@
       "nome": "Polo Scientifico Tecnologico - Cattedrale",
       "nomeBreve": "Cattedrale",
       "categoria": "edificio",
-      "colore": "#0f5132",
-      "centro": [460, 600],
+      "colore": "#0f766e",
+      "centro": [490, 565],
       "note": "Via Giuseppe Saragat, 1 — edificio principale",
+      "maps": "44.834195,11.598516",
       "piani": [
         {
           "codice": "P0",
@@ -25,13 +26,25 @@
       ]
     },
     {
+      "id": "corpo-i",
+      "nome": "Corpo I",
+      "nomeBreve": "Corpo I",
+      "categoria": "edificio",
+      "colore": "#0f766e",
+      "centro": [500, 515],
+      "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
+      "piani": []
+    },
+    {
       "id": "corpo-a",
       "nome": "Corpo A",
       "nomeBreve": "Corpo A",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [590, 680],
+      "colore": "#0f766e",
+      "centro": [425, 595],
       "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
       "piani": []
     },
     {
@@ -39,9 +52,10 @@
       "nome": "Corpo B",
       "nomeBreve": "Corpo B",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [600, 560],
+      "colore": "#0f766e",
+      "centro": [465, 645],
       "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
       "piani": []
     },
     {
@@ -49,9 +63,10 @@
       "nome": "Corpo C",
       "nomeBreve": "Corpo C",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [600, 490],
+      "colore": "#0f766e",
+      "centro": [485, 675],
       "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
       "piani": []
     },
     {
@@ -59,9 +74,10 @@
       "nome": "Corpo E",
       "nomeBreve": "Corpo E",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [570, 770],
+      "colore": "#0f766e",
+      "centro": [380, 555],
       "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
       "piani": []
     },
     {
@@ -69,9 +85,10 @@
       "nome": "Corpo F",
       "nomeBreve": "Corpo F",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [650, 620],
+      "colore": "#0f766e",
+      "centro": [430, 665],
       "note": "Blocco didattico",
+      "maps": "44.834195,11.598516",
       "piani": []
     },
     {
@@ -79,99 +96,101 @@
       "nome": "Corpo G",
       "nomeBreve": "Corpo G",
       "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [630, 410],
+      "colore": "#0f766e",
+      "centro": [520, 715],
       "note": "Blocco didattico",
-      "piani": []
-    },
-    {
-      "id": "corpo-i",
-      "nome": "Corpo I",
-      "nomeBreve": "Corpo I",
-      "categoria": "edificio",
-      "colore": "#1d4ed8",
-      "centro": [390, 570],
-      "note": "Corpo sud vicino alla Cattedrale",
+      "maps": "44.834195,11.598516",
       "piani": []
     }
   ],
   "punti": [
     {
-      "id": "ingebar",
-      "nome": "INGEBAR",
+      "id": "mensa",
+      "nome": "Mensa",
       "categoria": "servizio",
-      "pos": [500, 640],
-      "note": "Bar del campus"
+      "pos": [610, 560],
+      "note": "Mensa universitaria",
+      "maps": "44.834195,11.598516"
     },
     {
-      "id": "segreterie",
-      "nome": "Segreterie",
+      "id": "segreterie-archivi",
+      "nome": "Segreterie - Archivi",
       "categoria": "servizio",
-      "pos": [300, 440],
-      "note": "Uffici segreteria studenti"
-    },
-    {
-      "id": "archivi",
-      "nome": "Archivi",
-      "categoria": "servizio",
-      "pos": [300, 520],
-      "note": "Archivi universitari"
+      "pos": [575, 520],
+      "note": "Uffici segreteria studenti e archivi",
+      "maps": "44.834195,11.598516"
     },
     {
       "id": "centro-dacco",
       "nome": "Centro Daccò",
       "categoria": "servizio",
-      "pos": [300, 600],
-      "note": "Centro Daccò"
-    },
-    {
-      "id": "mensa",
-      "nome": "Mensa",
-      "categoria": "servizio",
-      "pos": [340, 670],
-      "note": "Mensa universitaria"
+      "pos": [545, 480],
+      "note": "Centro Daccò",
+      "maps": "44.834195,11.598516"
     },
     {
       "id": "biblioteca",
-      "nome": "Biblioteca Scientifico-Tecnologica",
+      "nome": "Biblioteca",
       "categoria": "servizio",
-      "pos": [440, 510],
-      "note": "Biblioteca del Polo"
+      "pos": [455, 490],
+      "note": "Biblioteca Scientifico-Tecnologica",
+      "maps": "44.83395,11.59791"
     },
     {
-      "id": "parcheggio-ovest",
-      "nome": "Parcheggio Auto Ovest",
+      "id": "ingebar",
+      "nome": "INGEBAR",
+      "categoria": "servizio",
+      "pos": [465, 575],
+      "note": "Bar del campus",
+      "maps": "44.834195,11.598516"
+    },
+    {
+      "id": "parcheggio-nord",
+      "nome": "P (Parcheggio Nord)",
       "categoria": "parcheggio",
-      "pos": [400, 390],
-      "note": "Parcheggio principale lato Via Argine Ducale"
+      "pos": [575, 610],
+      "note": "Parcheggio principale auto",
+      "maps": "44.834195,11.598516"
     },
     {
-      "id": "parcheggio-est",
-      "nome": "Parcheggio Auto Est",
+      "id": "parcheggio-sud",
+      "nome": "P (Parcheggio Sud)",
       "categoria": "parcheggio",
-      "pos": [460, 810],
-      "note": "Parcheggio auto lato est"
+      "pos": [395, 495],
+      "note": "Parcheggio auto lato sud",
+      "maps": "44.834195,11.598516"
     },
     {
-      "id": "parcheggio-bici-1",
-      "nome": "Parcheggio Bici 1",
+      "id": "p1",
+      "nome": "P1 (Bici)",
       "categoria": "parcheggio",
-      "pos": [470, 450],
-      "note": "Rastrelliere biciclette"
+      "pos": [545, 565],
+      "note": "Parcheggio biciclette P1",
+      "maps": "44.834195,11.598516"
     },
     {
-      "id": "parcheggio-bici-2",
-      "nome": "Parcheggio Bici 2",
+      "id": "p2",
+      "nome": "P2 (Bici)",
       "categoria": "parcheggio",
-      "pos": [520, 720],
-      "note": "Rastrelliere biciclette"
+      "pos": [535, 595],
+      "note": "Parcheggio biciclette P2",
+      "maps": "44.834195,11.598516"
     },
     {
-      "id": "stazione",
-      "nome": "Direzione Stazione Ferroviaria",
+      "id": "a1",
+      "nome": "A1",
       "categoria": "trasporti",
-      "pos": [290, 360],
-      "note": "Collegamento verso la stazione di Ferrara"
+      "pos": [618, 635],
+      "note": "Fermata autobus / accesso A1",
+      "maps": "44.834195,11.598516"
+    },
+    {
+      "id": "a2",
+      "nome": "A2",
+      "categoria": "trasporti",
+      "pos": [625, 675],
+      "note": "Fermata autobus / accesso A2",
+      "maps": "44.834195,11.598516"
     }
   ]
 }
