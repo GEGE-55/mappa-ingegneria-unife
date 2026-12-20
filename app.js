@@ -1,8 +1,8 @@
 const coloriCategoria = {
-  edificio: '#1d4ed8',
-  servizio: '#dc2626',
+  edificio: '#0f766e',
+  servizio: '#ea580c',
   parcheggio: '#0284c7',
-  trasporti: '#475569',
+  trasporti: '#7c3aed',
   aula: '#2563eb',
   laboratorio: '#7c3aed',
   biblioteca: '#059669'
@@ -11,9 +11,10 @@ const coloriCategoria = {
 // Mappa principale del campus (basata su ferrara-map.svg con coordinate [y, x])
 const campusMap = L.map('campus-map', {
   crs: L.CRS.Simple,
-  minZoom: -2,
+  minZoom: 0,
   maxZoom: 3,
   zoomSnap: 0.25,
+  maxBoundsViscosity: 1.0,
   attributionControl: false
 });
 
@@ -57,6 +58,11 @@ function copiaTesto(testo, conferma) {
   }
 }
 
+function creaLinkMaps(mapsCoord) {
+  if (!mapsCoord) return '';
+  return `<br /><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapsCoord)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#0f5132;font-weight:700;text-decoration:none;">Indicazioni Google Maps ↗</a>`;
+}
+
 function disegnaSfondoCampus() {
   campusBgLayer.clearLayers();
   const m = datiCampus.mappa || { immagine: './ferrara-map.svg', larghezza: 1200, altezza: 960 };
@@ -73,8 +79,13 @@ function disegnaSfondoCampus() {
     aggiornaStato(`Errore: impossibile caricare "${m.immagine}". Verifica che sia nella home di GitHub.`);
   });
 
-  campusMap.setMaxBounds([[-h * 0.25, -w * 0.25], [h * 1.25, w * 1.25]]);
-  campusMap.fitBounds(bounds, { padding: [16, 16] });
+  // Blocca la vista dentro la mappa per eliminare lo spazio bianco ai bordi
+  campusMap.setMaxBounds(bounds);
+  campusMap.options.maxBoundsViscosity = 1.0;
+
+  // Centra sulla zona del campus senza bande vuote laterali
+  campusMap.setView([h * 0.5, w * 0.5], 0.5);
+  campusMap.setMinZoom(0);
 }
 
 function disegnaMarkerCampus() {
@@ -99,7 +110,8 @@ function disegnaMarkerCampus() {
     const marker = L.marker(ed.centro, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
 
     if (!haPiani) {
-      marker.bindPopup(`<strong>${esc(ed.nome)}</strong><br /><small>${esc(ed.note || 'Piantina interna non ancora caricata.')}</small>`);
+      const linkMaps = creaLinkMaps(ed.maps);
+      marker.bindPopup(`<strong>${esc(ed.nome)}</strong><br /><small>${esc(ed.note || 'Piantina interna non ancora caricata.')}</small>${linkMaps}`);
     }
 
     marker.on('click', (e) => {
@@ -131,7 +143,8 @@ function disegnaMarkerCampus() {
     });
 
     const marker = L.marker(pt.pos, { icon: icona, interactive: true }).addTo(campusMarkersLayer);
-    marker.bindPopup(`<strong>${esc(pt.nome)}</strong><br /><small>${esc(pt.note || '')}</small>`);
+    const linkMaps = creaLinkMaps(pt.maps);
+    marker.bindPopup(`<strong>${esc(pt.nome)}</strong><br /><small>${esc(pt.note || '')}</small>${linkMaps}`);
 
     marker.on('click', (e) => {
       if (document.getElementById('picker-mode').checked) {
@@ -330,7 +343,7 @@ function eseguiRicerca() {
             aggiornaFiltri();
             disegnaMarkerCampus();
             requestAnimationFrame(() => {
-              campusMap.setView(ed.centro, 1);
+              campusMap.setView(ed.centro, 1.25);
               markersById.get(ed.id)?.openPopup();
             });
           }
@@ -362,7 +375,7 @@ function eseguiRicerca() {
           aggiornaFiltri();
           disegnaMarkerCampus();
           requestAnimationFrame(() => {
-            campusMap.setView(pt.pos, 1);
+            campusMap.setView(pt.pos, 1.25);
             markersById.get(pt.id)?.openPopup();
           });
         }
