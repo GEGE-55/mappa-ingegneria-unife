@@ -112,6 +112,48 @@ function disegnaSfondoCampus() {
   campusMap.options.maxBoundsViscosity = 1.0;
   campusMap.setView([h * 0.5, w * 0.5], isMobile() ? 0.25 : 0.5);
   campusMap.setMinZoom(0);
+
+  disegnaPerimetroCampus();
+}
+
+// Perimetro estetico del polo (non interattivo, non interferisce con clic o frecce)
+function disegnaPerimetroCampus() {
+  const puntiPerimetro = [
+    [562, 490], // Punto 1
+    [526, 543], // Punto 2
+    [506, 556], // Punto 3
+    [486, 559], // Punto 4
+    [431, 521], // Punto 5
+    [395, 469], // Punto 6
+    [406, 459], // Punto 7
+    [474, 462], // Punto 8
+    [514, 468], // Punto 9
+    [563, 489]  // Punto 10 (si richiude sul Punto 1)
+  ];
+
+  // Alone morbido esterno
+  L.polygon(puntiPerimetro, {
+    color: '#0f766e',
+    weight: 7,
+    opacity: 0.16,
+    fill: false,
+    lineJoin: 'round',
+    lineCap: 'round',
+    interactive: false
+  }).addTo(campusBgLayer);
+
+  // Linea tratteggiata principale + riempimento leggerissimo
+  L.polygon(puntiPerimetro, {
+    color: '#0f5132',
+    weight: 3,
+    opacity: 0.85,
+    dashArray: '8, 6',
+    lineJoin: 'round',
+    lineCap: 'round',
+    fillColor: '#0f766e',
+    fillOpacity: 0.08,
+    interactive: false
+  }).addTo(campusBgLayer);
 }
 
 // Rimuove la freccia precedente e mostra solo la nuova.
@@ -539,10 +581,13 @@ function azzeraPicker() {
 }
 
 // Eventi schermata di benvenuto
-document.getElementById('btn-welcome-enter').addEventListener('click', () => {
-  document.getElementById('welcome-overlay').classList.add('hidden');
-  campusMap.invalidateSize();
-});
+const btnWelcome = document.getElementById('btn-welcome-enter');
+if (btnWelcome) {
+  btnWelcome.addEventListener('click', () => {
+    document.getElementById('welcome-overlay').style.display = 'none';
+    setTimeout(() => campusMap.invalidateSize(), 100);
+  });
+}
 
 // Eventi UI
 document.getElementById('btn-back').addEventListener('click', tornaAlCampus);
