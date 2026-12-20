@@ -538,6 +538,12 @@ function azzeraPicker() {
   document.getElementById('picker-info').textContent = 'Clicca sulla mappa per copiare le coordinate [y, x].';
 }
 
+// Eventi schermata di benvenuto
+document.getElementById('btn-welcome-enter').addEventListener('click', () => {
+  document.getElementById('welcome-overlay').classList.add('hidden');
+  campusMap.invalidateSize();
+});
+
 // Eventi UI
 document.getElementById('btn-back').addEventListener('click', tornaAlCampus);
 document.getElementById('search').addEventListener('input', eseguiRicerca);
@@ -549,7 +555,6 @@ document.querySelectorAll('#filters .pill').forEach((btn) => {
     filtroAttivo = btn.dataset.filter;
     aggiornaFiltri();
     aggiornaListaLaterale();
-    // Sia su PC che su telefono, premendo un filtro apre subito la tendina con quei risultati
     if (!edificioAttivo) {
       apriPannelloLuoghi();
     }
