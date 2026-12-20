@@ -89,7 +89,7 @@ function disegnaSfondoCampus() {
 }
 
 // Rimuove la freccia precedente e mostra solo la nuova.
-// Solo per Cattedrale mostra il riquadro "GUARDA piano: terra, primo, secondo, intermezzo".
+// Solo per Cattedrale mostra il riquadro "GUARDA piano: piano terra, primo piano, intermezzo, secondo piano".
 function mostraFrecciaSu(item) {
   activeMarkerLayer.clearLayers();
   luogoSelezionatoId = item.id;
@@ -116,10 +116,10 @@ function mostraFrecciaSu(item) {
       <div style="font-size:13px;line-height:1.5;">
         <strong>Cattedrale</strong><br />
         <span><strong>GUARDA piano:</strong>
-          <a href="#" onclick="apriEdificio('cattedrale', 'P0'); return false;" style="color:#0f5132;font-weight:700;">Terra</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Piano Primo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Primo</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Intermezzo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Intermezzo</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Piano Secondo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Secondo</a>
+          <a href="#" onclick="apriEdificio('cattedrale', 'P0'); return false;" style="color:#0f5132;font-weight:700;">piano terra</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Primo Piano non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">primo piano</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Intermezzo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">intermezzo</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Secondo Piano non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">secondo piano</a>
         </span>
       </div>
     `;
@@ -325,7 +325,7 @@ function apriEdificio(edificioId, codicePiano = null, stanzaIdDaAprire = null) {
 
   const floorBox = document.getElementById('floor-buttons');
   floorBox.innerHTML = '';
-  floorBox.classList.remove('hidden');
+  document.getElementById('floor-wrapper').classList.remove('hidden');
 
   ed.piani.forEach((p) => {
     const btn = document.createElement('button');
@@ -361,7 +361,7 @@ function tornaAlCampus() {
   document.getElementById('filters').classList.remove('hidden');
   document.getElementById('btn-back').classList.add('hidden');
   document.getElementById('building-title').classList.add('hidden');
-  document.getElementById('floor-buttons').classList.add('hidden');
+  document.getElementById('floor-wrapper').classList.add('hidden');
 
   azzeraPicker();
   requestAnimationFrame(() => campusMap.invalidateSize());
