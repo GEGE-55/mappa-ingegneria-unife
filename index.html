@@ -221,12 +221,12 @@
       background: #f1f2ec;
     }
 
-    /* Riquadro lista luoghi (aperto a destra su PC) */
+    /* Tendina luoghi a scomparsa (chiusa di default sia su PC che su telefono) */
     #places-panel {
       position: absolute;
       top: 14px;
       right: 14px;
-      width: 265px;
+      width: 270px;
       max-height: calc(100% - 28px);
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(6px);
@@ -237,8 +237,17 @@
       flex-direction: column;
       overflow: hidden;
       z-index: 950;
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
+    #places-panel.panel-open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     #places-header {
       padding: 10px 14px;
       border-bottom: 1px solid #eef2ee;
@@ -269,18 +278,24 @@
       border-radius: 999px;
     }
     #btn-close-places {
-      display: none;
+      display: inline-grid;
+      place-items: center;
       width: 26px;
       height: 26px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
     }
+    #btn-close-places:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
     #places-list {
       overflow-y: auto;
       padding: 6px;
@@ -332,11 +347,11 @@
       text-overflow: ellipsis;
     }
 
-    /* Pulsante flottante + avviso per aprire la tendina su telefono */
-    #mobile-places-fab-wrap {
-      display: none;
+    /* Pulsante flottante + avviso visibile sia su PC che su telefono */
+    #places-fab-wrap {
+      display: flex;
       position: absolute;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       flex-direction: column;
@@ -344,8 +359,11 @@
       gap: 8px;
       z-index: 940;
     }
+    #places-fab-wrap.hidden-by-panel {
+      display: none;
+    }
 
-    #mobile-places-hint {
+    #places-hint {
       background: var(--text);
       color: #fff;
       font-size: 12px;
@@ -365,12 +383,17 @@
       color: #fff;
       border: 2px solid #fff;
       border-radius: 999px;
-      padding: 11px 18px;
+      padding: 11px 20px;
       font-size: 14px;
       font-weight: 700;
       box-shadow: 0 8px 20px rgba(15, 81, 50, 0.38);
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    #btn-open-places:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
     }
     #btn-open-places:active {
       transform: scale(0.97);
@@ -381,7 +404,7 @@
       50% { transform: translateY(-4px); }
     }
 
-    /* Comportamento su telefono (<= 640px) */
+    /* Adattamento su telefono (<= 640px): la tendina sale dal basso */
     @media (max-width: 640px) {
       #topbar {
         padding: 8px 10px;
@@ -399,23 +422,9 @@
         max-height: 55vh;
         border-radius: 16px;
         transform: translateY(calc(100% + 24px));
-        opacity: 0;
-        pointer-events: none;
       }
-      #places-panel.mobile-open {
+      #places-panel.panel-open {
         transform: translateY(0);
-        opacity: 1;
-        pointer-events: auto;
-      }
-      #btn-close-places {
-        display: inline-grid;
-        place-items: center;
-      }
-      #mobile-places-fab-wrap {
-        display: flex;
-      }
-      #mobile-places-fab-wrap.hidden-by-panel {
-        display: none;
       }
     }
 
@@ -450,21 +459,6 @@
       0%, 100% { transform: translate(-50%, -100%); }
       50% { transform: translate(-50%, calc(-100% - 6px)); }
     }
-
-    .popup-btn {
-      display: inline-block;
-      margin-top: 8px;
-      margin-right: 8px;
-      padding: 5px 10px;
-      border: none;
-      border-radius: 8px;
-      background: #0f5132;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .popup-btn:hover { background: #0b3f27; }
 
     .room-label {
       background: rgba(255, 255, 255, 0.92);
@@ -548,18 +542,18 @@
     </label>
   </div>
 
-  <div id="status">Apri la lista dei luoghi o cerca in alto per vedere ogni edificio, servizio e parcheggio sulla mappa.</div>
+  <div id="status">Apri la tendina in basso o usa la barra di ricerca per trovare edifici, servizi e parcheggi sulla mappa.</div>
 
   <div id="map-wrapper">
     <div id="campus-map"></div>
     <div id="indoor-map" class="hidden"></div>
 
-    <!-- Pulsante + avviso visibile solo su telefono -->
-    <div id="mobile-places-fab-wrap">
-      <div id="mobile-places-hint">👇 Tocca per vedere tutti gli edifici</div>
+    <!-- Pulsante + avviso visibile sia su computer che su telefono -->
+    <div id="places-fab-wrap">
+      <div id="places-hint">👇 Apri per vedere tutti gli edifici, servizi e parcheggi</div>
       <button id="btn-open-places" type="button">
         <span>☰ Apri elenco luoghi</span>
-        <span id="mobile-places-count" style="background:rgba(255,255,255,0.22);padding:1px 8px;border-radius:999px;font-size:12px;">0</span>
+        <span id="fab-places-count" style="background:rgba(255,255,255,0.22);padding:1px 8px;border-radius:999px;font-size:12px;">0</span>
       </button>
     </div>
 
@@ -584,6 +578,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
