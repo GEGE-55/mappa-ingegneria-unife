@@ -43,28 +43,28 @@ let luogoSelezionatoId = null;
 let edificioAttivo = null;
 let pianoAttivo = null;
 let ultimoCoord = null;
-let avvisoMobileVisto = false;
+let avvisoVisto = false;
 
 function isMobile() {
   return window.matchMedia('(max-width: 640px)').matches;
 }
 
-function apriPannelloMobile() {
+function apriPannelloLuoghi() {
   const panel = document.getElementById('places-panel');
-  const fabWrap = document.getElementById('mobile-places-fab-wrap');
-  const hint = document.getElementById('mobile-places-hint');
-  panel.classList.add('mobile-open');
+  const fabWrap = document.getElementById('places-fab-wrap');
+  const hint = document.getElementById('places-hint');
+  panel.classList.add('panel-open');
   fabWrap.classList.add('hidden-by-panel');
-  if (!avvisoMobileVisto && hint) {
-    avvisoMobileVisto = true;
+  if (!avvisoVisto && hint) {
+    avvisoVisto = true;
     hint.classList.add('hidden');
   }
 }
 
-function chiudiPannelloMobile() {
+function chiudiPannelloLuoghi() {
   const panel = document.getElementById('places-panel');
-  const fabWrap = document.getElementById('mobile-places-fab-wrap');
-  panel.classList.remove('mobile-open');
+  const fabWrap = document.getElementById('places-fab-wrap');
+  panel.classList.remove('panel-open');
   if (!edificioAttivo) {
     fabWrap.classList.remove('hidden-by-panel');
   }
@@ -121,9 +121,8 @@ function mostraFrecciaSu(item) {
   luogoSelezionatoId = item.id;
   aggiornaEvidenziazioneLista();
 
-  if (isMobile()) {
-    chiudiPannelloMobile();
-  }
+  // Richiude automaticamente la tendina per lasciare libera la mappa
+  chiudiPannelloLuoghi();
 
   if (!Array.isArray(item.coord) || item.coord.length !== 2) return;
 
@@ -173,7 +172,7 @@ function aggiornaEvidenziazioneLista() {
 function aggiornaListaLaterale() {
   const titleEl = document.getElementById('places-title');
   const countEl = document.getElementById('places-count');
-  const mobileCountEl = document.getElementById('mobile-places-count');
+  const fabCountEl = document.getElementById('fab-places-count');
   const listEl = document.getElementById('places-list');
 
   titleEl.textContent = titoliFiltro[filtroAttivo] || 'Luoghi';
@@ -213,7 +212,7 @@ function aggiornaListaLaterale() {
   });
 
   countEl.textContent = String(voci.length);
-  if (mobileCountEl) mobileCountEl.textContent = String(voci.length);
+  if (fabCountEl) fabCountEl.textContent = String(voci.length);
 
   if (voci.length === 0) {
     listEl.innerHTML = '<div style="padding:10px;font-size:12px;color:#586960;">Nessun luogo in questa categoria.</div>';
@@ -348,8 +347,8 @@ function apriEdificio(edificioId, codicePiano = null, stanzaIdDaAprire = null) {
   document.getElementById('campus-map').classList.add('hidden');
   document.getElementById('indoor-map').classList.remove('hidden');
   document.getElementById('places-panel').classList.add('hidden');
-  document.getElementById('places-panel').classList.remove('mobile-open');
-  document.getElementById('mobile-places-fab-wrap').classList.add('hidden-by-panel');
+  document.getElementById('places-panel').classList.remove('panel-open');
+  document.getElementById('places-fab-wrap').classList.add('hidden-by-panel');
   document.getElementById('filters').classList.add('hidden');
   document.getElementById('btn-back').classList.remove('hidden');
 
@@ -392,7 +391,7 @@ function tornaAlCampus() {
   document.getElementById('indoor-map').classList.add('hidden');
   document.getElementById('campus-map').classList.remove('hidden');
   document.getElementById('places-panel').classList.remove('hidden');
-  document.getElementById('mobile-places-fab-wrap').classList.remove('hidden-by-panel');
+  document.getElementById('places-fab-wrap').classList.remove('hidden-by-panel');
   document.getElementById('filters').classList.remove('hidden');
   document.getElementById('btn-back').classList.add('hidden');
   document.getElementById('building-title').classList.add('hidden');
@@ -400,7 +399,7 @@ function tornaAlCampus() {
 
   azzeraPicker();
   requestAnimationFrame(() => campusMap.invalidateSize());
-  aggiornaStato('Apri la lista dei luoghi o cerca in alto per vedere ogni edificio, servizio e parcheggio sulla mappa.');
+  aggiornaStato('Apri la tendina in basso o usa la barra di ricerca per trovare edifici, servizi e parcheggi sulla mappa.');
 }
 
 // Ricerca globale
@@ -542,17 +541,17 @@ function azzeraPicker() {
 // Eventi UI
 document.getElementById('btn-back').addEventListener('click', tornaAlCampus);
 document.getElementById('search').addEventListener('input', eseguiRicerca);
-document.getElementById('btn-open-places').addEventListener('click', apriPannelloMobile);
-document.getElementById('btn-close-places').addEventListener('click', chiudiPannelloMobile);
+document.getElementById('btn-open-places').addEventListener('click', apriPannelloLuoghi);
+document.getElementById('btn-close-places').addEventListener('click', chiudiPannelloLuoghi);
 
 document.querySelectorAll('#filters .pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     filtroAttivo = btn.dataset.filter;
     aggiornaFiltri();
     aggiornaListaLaterale();
-    // Su telefono, se l'utente preme un filtro (es. Edifici), apre subito la tendina con quei risultati
-    if (isMobile() && !edificioAttivo) {
-      apriPannelloMobile();
+    // Sia su PC che su telefono, premendo un filtro apre subito la tendina con quei risultati
+    if (!edificioAttivo) {
+      apriPannelloLuoghi();
     }
   });
 });
