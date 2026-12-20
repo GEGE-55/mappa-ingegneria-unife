@@ -230,12 +230,16 @@
       padding: 8px 10px;
       border-radius: 9px;
       cursor: pointer;
-      transition: background 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
       border: 1px solid transparent;
     }
     .place-item:hover {
       background: var(--accent-soft);
       border-color: #cde3d7;
+    }
+    .place-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
     .place-dot {
       width: 9px;
@@ -272,54 +276,52 @@
       }
     }
 
-    .campus-badge {
-      display: inline-flex;
+    /* Freccia / indicatore singolo sul luogo selezionato */
+    .selected-arrow-wrap {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 5px;
-      transform: translate(-50%, -50%);
-      padding: 5px 10px;
-      border-radius: 999px;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+      animation: bounceArrow 1.1s ease-in-out infinite;
+    }
+    .selected-arrow-label {
       color: #fff;
       font-size: 12px;
       font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
       border: 2px solid #fff;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
       white-space: nowrap;
-      cursor: pointer;
-      transition: transform 0.14s ease, filter 0.14s ease;
+      margin-bottom: 2px;
     }
-    .campus-badge:hover {
-      transform: translate(-50%, -50%) scale(1.06);
-      filter: brightness(1.08);
+    .selected-arrow-tip {
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 14px solid #e11d48;
+    }
+    @keyframes bounceArrow {
+      0%, 100% { transform: translate(-50%, -100%); }
+      50% { transform: translate(-50%, calc(-100% - 6px)); }
     }
 
-    .poi-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transform: translate(-50%, -50%);
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      border: 1.5px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-    .poi-badge:hover {
-      transform: translate(-50%, -50%) scale(1.05);
-      border-color: var(--accent);
-    }
-    .poi-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+    .popup-btn {
       display: inline-block;
+      margin-top: 8px;
+      margin-right: 8px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #0f5132;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .popup-btn:hover { background: #0b3f27; }
 
     .room-label {
       background: rgba(255, 255, 255, 0.92);
@@ -394,7 +396,7 @@
     </label>
   </div>
 
-  <div id="status">Clicca su un edificio per i suoi piani o seleziona un luogo dalla lista a destra.</div>
+  <div id="status">Seleziona un luogo dalla lista a destra o cercalo in alto per mostrarne la freccia sulla mappa.</div>
 
   <div id="map-wrapper">
     <div id="campus-map"></div>
@@ -418,6 +420,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
