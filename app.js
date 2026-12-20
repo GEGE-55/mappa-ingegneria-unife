@@ -116,10 +116,10 @@ function mostraFrecciaSu(item) {
       <div style="font-size:13px;line-height:1.5;">
         <strong>Cattedrale</strong><br />
         <span><strong>GUARDA piano:</strong>
-          <a href="#" onclick="apriEdificio('cattedrale', 'P0'); return false;" style="color:#0f5132;font-weight:700;">terra</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Piano Primo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">primo</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Piano Secondo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">secondo</a>,
-          <a href="#" onclick="aggiornaStato('Piantina Intermezzo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">intermezzo</a>
+          <a href="#" onclick="apriEdificio('cattedrale', 'P0'); return false;" style="color:#0f5132;font-weight:700;">Terra</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Piano Primo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Primo</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Intermezzo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Intermezzo</a>,
+          <a href="#" onclick="aggiornaStato('Piantina Piano Secondo non ancora caricata.'); return false;" style="color:#586960;font-weight:600;">Secondo</a>
         </span>
       </div>
     `;
